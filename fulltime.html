@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Fulltime</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --text: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.3);
+            --accent-home: #3b82f6;
+            --accent-away: #ef4444;
+            --glow-home: rgba(59, 130, 246, 0.4);
+            --glow-away: rgba(239, 68, 68, 0.4);
+            --font-display: 'Bebas Neue', 'Impact', sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* ── Light Theme ── */
+        html.light {
+            --bg: #f5f6fa;
+            --text: #1a1a2e;
+            --text-dim: rgba(0, 0, 0, 0.25);
+        }
+
+        html.light .ht-container {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 30% 40%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 40%, rgba(239, 68, 68, 0.05) 0%, transparent 50%);
+        }
+
+        html.light .ht-container::before {
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+        }
+
+        html.light .ht-title {
+            color: #b45309;
+            text-shadow: 0 0 3vmin rgba(180, 83, 9, 0.2);
+        }
+
+        html.light .ht-pulse-bar {
+            background: linear-gradient(90deg, transparent, #b45309, transparent);
+        }
+
+        html.light .ht-team-name.home,
+        html.light .ht-team-name.away {
+            color: var(--text);
+            text-shadow: none;
+        }
+
+        html.light .ht-score {
+            color: var(--text);
+        }
+
+        html.light .ht-score-divider {
+            color: var(--text-dim);
+        }
+
+        html.light .ht-tournament-logo {
+            filter: drop-shadow(0 0 0.5vmin rgba(0, 0, 0, 0.15));
+        }
+
+        html.light .ht-next-match {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg) !important;
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+        }
+
+        .ht-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4vmin;
+            padding: 5vmin;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 30% 40%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 40%, rgba(239, 68, 68, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 70%, rgba(251, 191, 36, 0.05) 0%, transparent 40%);
+        }
+
+        .ht-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 4vmin 4vmin;
+            pointer-events: none;
+        }
+
+        /* ── Tournament ── */
+        .ht-tournament {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ht-tournament-logo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10vmin;
+            height: 10vmin;
+            object-fit: contain;
+            filter: drop-shadow(0 0 1.5vmin rgba(255, 255, 255, 0.25));
+        }
+
+        .ht-tournament-name {
+            font-family: var(--font-body);
+            font-size: 4vmin;
+            font-weight: 800;
+            letter-spacing: 0.35em;
+            color: var(--text);
+            text-transform: uppercase;
+        }
+
+        /* ── Halftime Title ── */
+        .ht-title {
+            font-family: var(--font-display);
+            font-size: 16vmin;
+            color: #fbbf24;
+            letter-spacing: 0.12em;
+            text-shadow: 0 0 5vmin rgba(251, 191, 36, 0.4);
+            position: relative;
+            z-index: 1;
+            animation: htGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes htGlow {
+            0% {
+                text-shadow: 0 0 3vmin rgba(251, 191, 36, 0.3);
+            }
+
+            100% {
+                text-shadow: 0 0 8vmin rgba(251, 191, 36, 0.6);
+            }
+        }
+
+        /* ── Score Display ── */
+        .ht-score-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5vmin;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ht-team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5vmin;
+            min-width: 25vmin;
+        }
+
+        .ht-team-name {
+            font-family: var(--font-display);
+            font-size: 3.5vmin;
+            letter-spacing: 0.08em;
+            color: var(--text);
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            max-width: 22vmin;
+        }
+
+        .ht-team-name.home {
+            text-shadow: 0 0 3vmin var(--glow-home);
+        }
+
+        .ht-team-name.away {
+            text-shadow: 0 0 3vmin var(--glow-away);
+        }
+
+        .ht-team-bar {
+            width: 16vmin;
+            height: 0.5vmin;
+            border-radius: 1vmin;
+        }
+
+        .ht-team-bar.home {
+            background: var(--accent-home);
+            box-shadow: 0 0 2vmin var(--glow-home);
+        }
+
+        .ht-team-bar.away {
+            background: var(--accent-away);
+            box-shadow: 0 0 2vmin var(--glow-away);
+        }
+
+        .ht-score {
+            font-family: var(--font-display);
+            font-size: 18vmin;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        .ht-score-divider {
+            font-family: var(--font-display);
+            font-size: 10vmin;
+            color: var(--text-dim);
+        }
+
+        /* ── Quarter Label ── */
+        .ht-quarter {
+            font-family: var(--font-body);
+            font-size: 2.5vmin;
+            font-weight: 800;
+            letter-spacing: 0.35em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Pulse bar ── */
+        .ht-pulse-bar {
+            width: 30vmin;
+            height: 0.4vmin;
+            background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+            opacity: 0.4;
+            position: relative;
+            z-index: 1;
+            animation: htPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes htPulse {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scaleX(0.8);
+            }
+
+            50% {
+                opacity: 0.6;
+                transform: scaleX(1);
+            }
+        }
+
+        /* ── Next Match ── */
+        .ht-next-match {
+            display: none;
+            /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5vmin;
+            margin-top: 2vmin;
+            padding: 2vmin 4vmin;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2vmin;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .ht-next-label {
+            font-family: var(--font-body);
+            font-size: 2.5vmin;
+            font-weight: 800;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .ht-next-teams {
+            font-family: var(--font-display);
+            font-size: 4vmin;
+            color: var(--text);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(2vmin);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ht-container">
+
+        <div class="ht-tournament" id="tournamentRow" style="display:none">
+            <img class="ht-tournament-logo" id="tournamentLogo" src="" alt="" style="display:none" />
+            <div class="ht-tournament-name" id="tournamentName"></div>
+        </div>
+
+        <div class="ht-title">FULL TIME</div>
+
+        <div class="ht-pulse-bar"></div>
+
+        <div class="ht-score-block">
+            <div class="ht-team">
+                <div class="ht-team-name home" id="homeName">HOME</div>
+                <div class="ht-team-bar home" id="homeBar"></div>
+            </div>
+
+            <div class="ht-score" id="homeScore">0</div>
+            <div class="ht-score-divider">—</div>
+            <div class="ht-score" id="awayScore">0</div>
+
+            <div class="ht-team">
+                <div class="ht-team-name away" id="awayName">AWAY</div>
+                <div class="ht-team-bar away" id="awayBar"></div>
+            </div>
+        </div>
+
+        <div class="ht-quarter">FINAL</div>
+        <div class="ht-pulse-bar"></div>
+
+        <!-- Next Match Section -->
+        <div class="ht-next-match" id="nextMatchRow">
+            <div class="ht-next-label">NEXT MATCH</div>
+            <div class="ht-next-teams" id="nextMatchTeams">HOME VS AWAY</div>
+        </div>
+
+    </div>
+
+    <script>
+        async function fetchState() {
+            try {
+                const res = await fetch('/state');
+                if (res.ok) return await res.json();
+            } catch (e) { }
+            return null;
+        }
+
+        function applyState(s) {
+            if (!s) return;
+
+            // Display theme
+            document.documentElement.classList.toggle('light', s.displayTheme === 'light');
+
+            // Tournament Header
+            const tournamentRow = document.getElementById('tournamentRow');
+            const tournamentNameEl = document.getElementById('tournamentName');
+            const tournamentLogoEl = document.getElementById('tournamentLogo');
+            if (s.tournamentName || s.tournamentLogo) {
+                tournamentRow.style.display = 'flex';
+                tournamentNameEl.textContent = s.tournamentName || '';
+                if (s.tournamentLogo) {
+                    tournamentLogoEl.src = s.tournamentLogo;
+                    tournamentLogoEl.style.display = 'block';
+                } else {
+                    tournamentLogoEl.style.display = 'none';
+                }
+            } else {
+                tournamentRow.style.display = 'none';
+            }
+
+            // Team names
+            document.getElementById('homeName').textContent = s.homeName || 'HOME';
+            document.getElementById('awayName').textContent = s.awayName || 'AWAY';
+
+            // Team colors
+            const homeColor = s.homeColor || '#3b82f6';
+            const awayColor = s.awayColor || '#ef4444';
+            document.getElementById('homeBar').style.background = homeColor;
+            document.getElementById('homeBar').style.boxShadow = `0 0 2vmin ${homeColor}66`;
+            document.getElementById('awayBar').style.background = awayColor;
+            document.getElementById('awayBar').style.boxShadow = `0 0 2vmin ${awayColor}66`;
+            document.querySelector('.ht-team-name.home').style.textShadow = `0 0 3vmin ${homeColor}66`;
+            document.querySelector('.ht-team-name.away').style.textShadow = `0 0 3vmin ${awayColor}66`;
+
+            // Scores
+            document.getElementById('homeScore').textContent = s.homeScore || 0;
+            document.getElementById('awayScore').textContent = s.awayScore || 0;
+
+            // Next Match
+            const nextRow = document.getElementById('nextMatchRow');
+            if (s.nextMatchHome && s.nextMatchAway) {
+                nextRow.style.display = 'flex';
+                document.getElementById('nextMatchTeams').textContent = `${s.nextMatchHome} VS ${s.nextMatchAway}`;
+            } else {
+                nextRow.style.display = 'none';
+            }
+        }
+
+        async function poll() {
+            const s = await fetchState();
+            applyState(s);
+        }
+
+        async function init() {
+            await poll();
+            setInterval(poll, 2000);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

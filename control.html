@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Scoreboard Control Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ================================================================
+       Control Panel Styles — Light + Dark Theme
+       ================================================================ */
+        :root {
+            /* Dark theme (default) */
+            --bg: #0f0f14;
+            --bg-card: #1a1a24;
+            --bg-input: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f0f0f5;
+            --text-dim: rgba(255, 255, 255, 0.45);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --red: #ef4444;
+            --green: #22c55e;
+            --amber: #f59e0b;
+            --btn-bg: rgba(255, 255, 255, 0.06);
+            --btn-hover: rgba(255, 255, 255, 0.12);
+            --radius: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* Control panel stays dark — light theme only affects the LED display */
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── Header ─── */
+        .cp-header {
+            text-align: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .cp-header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #818cf8, #6366f1, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cp-header p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 4px;
+            right: 0;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            color: var(--text);
+            cursor: pointer;
+            font-family: var(--font);
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--btn-hover);
+        }
+
+        /* ─── Cards ─── */
+        .cp-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .cp-card-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+            margin-bottom: 14px;
+        }
+
+        /* ─── Team Cards ─── */
+        .cp-teams {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .cp-team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            position: relative;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .cp-team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .cp-team-card.home::before {
+            background: var(--accent);
+        }
+
+        .cp-team-card.away::before {
+            background: var(--red);
+        }
+
+        .cp-team-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .cp-field {
+            margin-bottom: 12px;
+        }
+
+        .cp-field label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+        }
+
+        .cp-field input[type="text"] {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            font-family: var(--font);
+            outline: none;
+            transition: border-color 0.2s, background 0.3s;
+        }
+
+        .cp-field input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        .cp-color-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cp-color-row input[type="color"] {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+            padding: 2px;
+        }
+
+        .cp-color-row input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .cp-color-row input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 5px;
+        }
+
+        .cp-color-hex {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            font-family: monospace;
+        }
+
+        /* ─── Quarter & Possession ─── */
+        .cp-qp-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .cp-quarter-btns {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .btn-quarter {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.15s;
+        }
+
+        .btn-quarter:hover {
+            background: var(--btn-hover);
+        }
+
+        .btn-quarter.active {
+            background: rgba(251, 191, 36, 0.15);
+            border-color: rgba(251, 191, 36, 0.4);
+            color: #fbbf24;
+        }
+
+        .cp-poss-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-poss {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.15s;
+            text-align: center;
+        }
+
+        .btn-poss:hover {
+            background: var(--btn-hover);
+        }
+
+        .btn-poss.active-home {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+            color: #818cf8;
+        }
+
+        .btn-poss.active-away {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        /* ─── Score Controls ─── */
+        .cp-score-section {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .cp-score-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cp-score-value {
+            font-size: 3rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .cp-score-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .cp-score-divider {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--text-dim);
+        }
+
+        /* ─── Buttons ─── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font);
+            font-weight: 700;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-score {
+            width: 48px;
+            height: 40px;
+            font-size: 1.1rem;
+            background: var(--btn-bg);
+            color: var(--text);
+        }
+
+        .btn-score:hover {
+            background: var(--btn-hover);
+        }
+
+        .btn-score.plus-3 {
+            font-size: 0.8rem;
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+        }
+
+        .btn-score.plus-3:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            background: var(--btn-bg);
+            color: var(--text);
+        }
+
+        .btn-sm:hover {
+            background: var(--btn-hover);
+        }
+
+        .btn-danger {
+            padding: 10px 24px;
+            font-size: 0.8rem;
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-open {
+            padding: 10px 24px;
+            font-size: 0.8rem;
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+        }
+
+        .btn-open:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-undo {
+            padding: 10px 24px;
+            font-size: 0.8rem;
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.25);
+            color: #fcd34d;
+        }
+
+        .btn-undo:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        /* ─── Timeout Controls ─── */
+        .cp-timeout-config {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cp-timeout-config label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .cp-timeout-config input[type="number"] {
+            width: 60px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+            font-family: var(--font);
+            outline: none;
+            text-align: center;
+            transition: border-color 0.2s, background 0.3s;
+        }
+
+        .cp-timeout-config input[type="number"]:focus {
+            border-color: var(--accent);
+        }
+
+        .cp-timeout-teams {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .cp-timeout-team {
+            text-align: center;
+        }
+
+        .cp-timeout-team-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        .cp-timeout-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .cp-timeout-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+
+
+        .cp-timeout-dot:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+
+
+        .cp-timeout-dot.used {
+            border-color: var(--accent);
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .cp-timeout-dot.used.away {
+            border-color: var(--red);
+            background: var(--red);
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .cp-timeout-count {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+        }
+
+
+
+        /* ─── Shortcuts Help ─── */
+        .cp-shortcuts {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        .cp-shortcuts .col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 24px;
+        }
+
+        kbd {
+            display: inline-block;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-family: monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text);
+            min-width: 22px;
+            text-align: center;
+        }
+
+        /* ─── Actions Row ─── */
+        .cp-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ─── Undo toast ─── */
+        .undo-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(245, 158, 11, 0.9);
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 999;
+        }
+
+        .undo-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 600px) {
+            .cp-teams {
+                grid-template-columns: 1fr;
+            }
+
+            .cp-score-value {
+                font-size: 2.2rem;
+            }
+
+            .cp-timeout-teams {
+                grid-template-columns: 1fr;
+            }
+
+
+
+            .cp-qp-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ─── Tournament Section ─── */
+        .cp-tournament {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .cp-tournament .cp-card-title {
+            margin-bottom: 16px;
+        }
+
+        .cp-tournament-fields {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .cp-tournament-fields .cp-field {
+            flex: 1;
+        }
+
+        .cp-logo-upload {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cp-logo-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: contain;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .cp-logo-preview.has-logo {
+            display: block;
+        }
+
+        .cp-logo-btn {
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--btn-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .cp-logo-btn:hover {
+            background: var(--btn-hover);
+        }
+
+        .cp-logo-clear {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: none;
+        }
+
+        .cp-logo-clear.visible {
+            display: inline-block;
+        }
+
+        .cp-logo-clear:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        @media (max-width: 600px) {
+            .cp-tournament-fields {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Undo Toast -->
+    <div class="undo-toast" id="undoToast">Action undone</div>
+
+    <!-- ─── Header ─── -->
+    <div class="cp-header">
+        <h1>🏀 Scoreboard Control</h1>
+        <p>Changes sync instantly to the LED display</p>
+        <button class="theme-toggle" onclick="toggleDisplayTheme()" id="themeBtn">🌙 Display: Dark</button>
+    </div>
+
+    <!-- ─── Tournament ─── -->
+    <div class="cp-tournament">
+        <div class="cp-card-title">🏆 Tournament</div>
+        <div class="cp-tournament-fields">
+            <div class="cp-field">
+                <label>Tournament Name</label>
+                <input type="text" id="tournamentNameInput" placeholder="e.g. Summer League 2026" maxlength="40" />
+            </div>
+            <div class="cp-field">
+                <label>Logo</label>
+                <div class="cp-logo-upload">
+                    <img class="cp-logo-preview" id="logoPreview" />
+                    <input type="file" id="logoFileInput" accept="image/*" style="display:none" />
+                    <button class="cp-logo-btn" onclick="document.getElementById('logoFileInput').click()">Upload
+                        Logo</button>
+                    <button class="cp-logo-clear" id="logoClearBtn" onclick="clearLogo()">✕ Remove</button>
+                </div>
+            </div>
+            <div class="cp-field" style="margin-top:12px">
+                <label>Next Match (Fulltime Screen)</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="text" id="nextMatchHomeInput" placeholder="Home Team" maxlength="20"
+                        style="flex:1; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:0.85rem; color:var(--text); font-family:var(--font); outline:none;" />
+                    <span style="font-size:0.7rem; color:var(--text-dim); font-weight:700;">VS</span>
+                    <input type="text" id="nextMatchAwayInput" placeholder="Away Team" maxlength="20"
+                        style="flex:1; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:0.85rem; color:var(--text); font-family:var(--font); outline:none;" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Team Setup ─── -->
+    <div class="cp-teams">
+        <div class="cp-team-card home">
+            <div class="cp-team-label">Home Team</div>
+            <div class="cp-field">
+                <label>Team Name</label>
+                <input type="text" id="homeNameInput" placeholder="HOME" maxlength="20" />
+            </div>
+            <div class="cp-field">
+                <label>Accent Color</label>
+                <div class="cp-color-row">
+                    <input type="color" id="homeColorInput" value="#3b82f6" />
+                    <span class="cp-color-hex" id="homeColorHex">#3b82f6</span>
+                </div>
+            </div>
+        </div>
+        <div class="cp-team-card away">
+            <div class="cp-team-label">Away Team</div>
+            <div class="cp-field">
+                <label>Team Name</label>
+                <input type="text" id="awayNameInput" placeholder="AWAY" maxlength="20" />
+            </div>
+            <div class="cp-field">
+                <label>Accent Color</label>
+                <div class="cp-color-row">
+                    <input type="color" id="awayColorInput" value="#ef4444" />
+                    <span class="cp-color-hex" id="awayColorHex">#ef4444</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Quarter & Possession ─── -->
+    <div class="cp-qp-row">
+        <div class="cp-card" style="margin-bottom:0">
+            <div class="cp-card-title">Quarter</div>
+            <div class="cp-quarter-btns" id="quarterBtns">
+                <button class="btn-quarter active" data-q="Q1">Q1</button>
+                <button class="btn-quarter" data-q="Q2">Q2</button>
+                <button class="btn-quarter" data-q="Q3">Q3</button>
+                <button class="btn-quarter" data-q="Q4">Q4</button>
+                <button class="btn-quarter" data-q="OT">OT</button>
+            </div>
+        </div>
+        <div class="cp-card" style="margin-bottom:0">
+            <div class="cp-card-title">Possession</div>
+            <div class="cp-poss-btns">
+                <button class="btn-poss" id="possHomeBtn" onclick="setPossession('home')">◀ Home</button>
+                <button class="btn-poss" id="possNoneBtn" onclick="setPossession('none')">—</button>
+                <button class="btn-poss" id="possAwayBtn" onclick="setPossession('away')">Away ▶</button>
+            </div>
+        </div>
+    </div>
+    <div style="height:16px"></div>
+
+    <!-- ─── Score ─── -->
+    <div class="cp-card">
+        <div class="cp-card-title">Score</div>
+        <div class="cp-score-section">
+            <div class="cp-score-block">
+                <div class="cp-score-value" id="homeScoreDisplay">0</div>
+                <div class="cp-score-btns">
+                    <button class="btn btn-score" onclick="adj('homeScore', -1)">−1</button>
+                    <button class="btn btn-score" onclick="adj('homeScore', 1)">+1</button>
+                    <button class="btn btn-score" onclick="adj('homeScore', 2)">+2</button>
+                    <button class="btn btn-score plus-3" onclick="adj('homeScore', 3)">+3</button>
+                </div>
+            </div>
+            <div class="cp-score-divider">—</div>
+            <div class="cp-score-block">
+                <div class="cp-score-value" id="awayScoreDisplay">0</div>
+                <div class="cp-score-btns">
+                    <button class="btn btn-score" onclick="adj('awayScore', -1)">−1</button>
+                    <button class="btn btn-score" onclick="adj('awayScore', 1)">+1</button>
+                    <button class="btn btn-score" onclick="adj('awayScore', 2)">+2</button>
+                    <button class="btn btn-score plus-3" onclick="adj('awayScore', 3)">+3</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Timeouts ─── -->
+    <div class="cp-card">
+        <div class="cp-card-title">Timeouts</div>
+        <div class="cp-timeout-config">
+            <label for="maxTimeoutsInput">Max timeouts per team:</label>
+            <input type="number" id="maxTimeoutsInput" min="1" max="10" value="5" />
+        </div>
+        <div class="cp-timeout-teams">
+            <div class="cp-timeout-team">
+                <div class="cp-timeout-team-label" id="homeTimeoutLabel">Home</div>
+                <div class="cp-timeout-dots" id="homeTimeoutDots"></div>
+                <div class="cp-timeout-count" id="homeTimeoutCount">0 / 5 used</div>
+            </div>
+            <div class="cp-timeout-team">
+                <div class="cp-timeout-team-label" id="awayTimeoutLabel">Away</div>
+                <div class="cp-timeout-dots" id="awayTimeoutDots"></div>
+                <div class="cp-timeout-count" id="awayTimeoutCount">0 / 5 used</div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- ─── Keyboard Shortcuts ─── -->
+    <div class="cp-card">
+        <div class="cp-card-title">Keyboard Shortcuts</div>
+        <div class="cp-shortcuts">
+            <div class="col-grid">
+                <div><kbd>Q</kbd> Home +1 &nbsp; <kbd>W</kbd> Home +2 &nbsp; <kbd>E</kbd> Home +3</div>
+                <div><kbd>I</kbd> Away +1 &nbsp; <kbd>O</kbd> Away +2 &nbsp; <kbd>P</kbd> Away +3</div>
+
+                <div><kbd>Z</kbd> Home timeout</div>
+                <div><kbd>M</kbd> Away timeout</div>
+                <div><kbd>←</kbd> Possession: Home</div>
+                <div><kbd>→</kbd> Possession: Away</div>
+                <div><kbd>↑</kbd> / <kbd>↓</kbd> Next/Prev Quarter</div>
+                <div><kbd>Ctrl+Z</kbd> Undo last action</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Game Schedule ─── -->
+    <div class="cp-card">
+        <div class="cp-card-title">Game Schedule</div>
+        <p style="font-size:0.7rem; color:var(--text-dim); margin-bottom:12px;">
+            Pre-enter all your games. Click <strong>Load</strong> to apply a game to the scoreboard and start its
+            countdown.
+        </p>
+
+        <!-- Add game form -->
+        <div
+            style="display:grid; grid-template-columns: auto 1fr auto 1fr auto; gap:8px; align-items:center; margin-bottom:12px;">
+            <label style="font-size:0.7rem; font-weight:600; color:var(--text-dim);">Time</label>
+            <input type="time" id="schedTime" style="
+                background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
+                padding: 6px 8px; font-size: 0.85rem; font-weight: 700; color: var(--text);
+                font-family: var(--font); outline: none; grid-column: 2 / 6;
+            " />
+
+            <label style="font-size:0.7rem; font-weight:600; color:var(--text-dim);">Home</label>
+            <input type="text" id="schedHomeName" placeholder="Home Team" style="
+                background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
+                padding: 6px 8px; font-size: 0.85rem; color: var(--text);
+                font-family: var(--font); outline: none;
+            " />
+            <label style="font-size:0.7rem; font-weight:600; color:var(--text-dim);">Away</label>
+            <input type="text" id="schedAwayName" placeholder="Away Team" style="
+                background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
+                padding: 6px 8px; font-size: 0.85rem; color: var(--text);
+                font-family: var(--font); outline: none;
+            " />
+            <button class="btn" onclick="addScheduleGame()"
+                style="padding:6px 14px; font-size:0.75rem; background:var(--accent); color:#fff; border-radius:6px;">+
+                Add</button>
+
+            <label style="font-size:0.7rem; font-weight:600; color:var(--text-dim);">Colors</label>
+            <div style="display:flex; gap:8px; align-items:center; grid-column: 2 / 6;">
+                <input type="color" id="schedHomeColor" value="#3b82f6"
+                    style="width:32px; height:28px; border:none; border-radius:4px; cursor:pointer;" />
+                <span style="font-size:0.65rem; color:var(--text-dim);">Home</span>
+                <input type="color" id="schedAwayColor" value="#ef4444"
+                    style="width:32px; height:28px; border:none; border-radius:4px; cursor:pointer;" />
+                <span style="font-size:0.65rem; color:var(--text-dim);">Away</span>
+            </div>
+        </div>
+
+        <!-- Schedule list -->
+        <div id="scheduleList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <!-- ─── Countdown ─── -->
+    <div class="cp-card">
+        <div class="cp-card-title">Countdown Control</div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="stopCountdown()" style="padding:8px 16px; font-size:0.75rem;">■ Stop
+                Countdown</button>
+            <span id="countdownStatus" style="font-size:0.75rem; color:var(--text-dim);">No countdown active</span>
+        </div>
+    </div>
+
+    <!-- ─── Actions ─── -->
+    <div class="cp-card">
+        <div class="cp-actions">
+            <button class="btn btn-open" onclick="openDisplay()">Open LED Display ↗</button>
+            <button class="btn btn-open" onclick="openCountdown()">Open Countdown ↗</button>
+            <button class="btn btn-open" onclick="openHalftime()">Open Halftime ↗</button>
+            <button class="btn btn-open" onclick="openFulltime()">Open Fulltime ↗</button>
+            <button class="btn btn-undo" onclick="undo()">↩ Undo</button>
+            <button class="btn btn-danger" onclick="resetAll()">Reset All</button>
+        </div>
+        <div class="cp-actions" style="margin-top:10px">
+            <button class="btn" onclick="exportState()">📤 Export State</button>
+            <button class="btn" onclick="document.getElementById('importFileInput').click()">📥 Import State</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none" />
+        </div>
+    </div>
+
+    <script>
+        // =============================================================================
+        // Control Panel Logic — uses server API for state sync
+        // =============================================================================
+
+        const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4', 'OT'];
+
+        // ── Local cache of state (avoids async for UI reads) ──
+        let cachedState = null;
+
+        // ── Undo Stack ──
+        let undoStack = [];
+        const MAX_UNDO = 30;
+
+        function pushUndo(state) {
+            undoStack.push(JSON.stringify(state));
+            if (undoStack.length > MAX_UNDO) undoStack.shift();
+        }
+
+        async function undo() {
+            if (undoStack.length === 0) return;
+            const prev = JSON.parse(undoStack.pop());
+            await saveState(prev);
+            syncInputsFromState(prev);
+            showToast('Action undone');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('undoToast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 1500);
+        }
+
+        // ── State ──
+        function defaultState() {
+            return {
+                tournamentName: '',
+                tournamentLogo: '',
+                homeName: 'HOME',
+                awayName: 'AWAY',
+                homeColor: '#3b82f6',
+                awayColor: '#ef4444',
+                homeScore: 0,
+                awayScore: 0,
+                quarter: 'Q1',
+                possession: 'none',
+                displayTheme: 'dark',
+                maxTimeouts: 5,
+                homeTimeoutsUsed: 0,
+                awayTimeoutsUsed: 0,
+                nextMatchHome: '',
+                nextMatchAway: '',
+                countdownTarget: '',
+                countdownHomeName: '',
+                countdownAwayName: '',
+                countdownHomeColor: '',
+                countdownAwayColor: '',
+                schedule: [],
+            };
+        }
+
+        async function loadState() {
+            try {
+                const res = await fetch('/state');
+                if (res.ok) {
+                    const parsed = await res.json();
+                    cachedState = { ...defaultState(), ...parsed };
+                    return cachedState;
+                }
+            } catch (e) { }
+            return cachedState || defaultState();
+        }
+
+        function loadStateCached() {
+            return cachedState || defaultState();
+        }
+
+        async function saveState(s) {
+            cachedState = s;
+            renderUI(s);
+            try {
+                await fetch('/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(s),
+                });
+            } catch (e) {
+                console.warn('Failed to save state to server:', e);
+            }
+        }
+
+        // ── Adjust numeric fields ──
+        async function adj(field, delta) {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s };
+            updated[field] = Math.max(0, (updated[field] || 0) + delta);
+            await saveState(updated);
+        }
+
+        // ── Quarter ──
+        async function setQuarter(q) {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s, quarter: q };
+            await saveState(updated);
+        }
+
+        async function nextQuarter() {
+            const s = loadStateCached();
+            const idx = QUARTERS.indexOf(s.quarter);
+            if (idx < QUARTERS.length - 1) {
+                pushUndo(s);
+                const updated = { ...s, quarter: QUARTERS[idx + 1] };
+                await saveState(updated);
+            }
+        }
+
+        async function prevQuarter() {
+            const s = loadStateCached();
+            const idx = QUARTERS.indexOf(s.quarter);
+            if (idx > 0) {
+                pushUndo(s);
+                const updated = { ...s, quarter: QUARTERS[idx - 1] };
+                await saveState(updated);
+            }
+        }
+
+        // ── Possession ──
+        async function setPossession(who) {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s, possession: who };
+            await saveState(updated);
+        }
+
+        function togglePossession() {
+            const s = loadStateCached();
+            if (s.possession === 'home') setPossession('away');
+            else setPossession('home');
+        }
+
+        // ── Timeouts ──
+        async function setHomeTimeout(index) {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s };
+            if (updated.homeTimeoutsUsed === index + 1) {
+                updated.homeTimeoutsUsed = index;
+            } else {
+                updated.homeTimeoutsUsed = Math.min(index + 1, updated.maxTimeouts);
+            }
+            await saveState(updated);
+        }
+
+        async function setAwayTimeout(index) {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s };
+            if (updated.awayTimeoutsUsed === index + 1) {
+                updated.awayTimeoutsUsed = index;
+            } else {
+                updated.awayTimeoutsUsed = Math.min(index + 1, updated.maxTimeouts);
+            }
+            await saveState(updated);
+        }
+
+        async function addHomeTimeout() {
+            const s = loadStateCached();
+            if (s.homeTimeoutsUsed < s.maxTimeouts) {
+                pushUndo(s);
+                const updated = { ...s, homeTimeoutsUsed: s.homeTimeoutsUsed + 1 };
+                await saveState(updated);
+            }
+        }
+
+        async function addAwayTimeout() {
+            const s = loadStateCached();
+            if (s.awayTimeoutsUsed < s.maxTimeouts) {
+                pushUndo(s);
+                const updated = { ...s, awayTimeoutsUsed: s.awayTimeoutsUsed + 1 };
+                await saveState(updated);
+            }
+        }
+
+        // ── Reset ──
+        async function resetAll() {
+            if (!confirm('Reset scoreboard to defaults? This cannot be undone.')) return;
+            const s = defaultState();
+            s.homeName = document.getElementById('homeNameInput').value.trim().toUpperCase() || 'HOME';
+            s.awayName = document.getElementById('awayNameInput').value.trim().toUpperCase() || 'AWAY';
+            s.homeColor = document.getElementById('homeColorInput').value;
+            s.awayColor = document.getElementById('awayColorInput').value;
+            s.maxTimeouts = parseInt(document.getElementById('maxTimeoutsInput').value) || 5;
+            undoStack = [];
+            await saveState(s);
+        }
+
+        // ── Open display ──
+        function openDisplay() {
+            window.open('index.html', 'scoreboard_display', 'width=800,height=800');
+        }
+
+        function openCountdown() {
+            window.open('countdown.html', 'scoreboard_countdown', 'width=800,height=800');
+        }
+
+        function openHalftime() {
+            window.open('halftime.html', 'scoreboard_halftime', 'width=800,height=800');
+        }
+
+        function openFulltime() {
+            window.open('fulltime.html', 'scoreboard_fulltime', 'width=800,height=800');
+        }
+
+        // ── Export / Import ──
+        function exportState() {
+            const s = loadStateCached();
+            if (!s) { showToast('No state to export'); return; }
+            const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            a.href = url;
+            a.download = `scoreboard-state-${ts}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('State exported');
+        }
+
+        async function importState(file) {
+            try {
+                const text = await file.text();
+                const imported = JSON.parse(text);
+                const s = loadStateCached();
+                pushUndo(s);
+                const updated = { ...defaultState(), ...imported };
+                await saveState(updated);
+                syncInputsFromState(updated);
+                showToast('State imported successfully');
+            } catch (e) {
+                showToast('Invalid JSON file');
+            }
+        }
+
+        // ── Countdown ──
+        async function startCountdownForTime(timeStr, game) {
+            const [hh, mm] = timeStr.split(':');
+            const target = new Date();
+            target.setHours(parseInt(hh), parseInt(mm), 0, 0);
+
+            if (target.getTime() <= Date.now()) {
+                target.setDate(target.getDate() + 1);
+            }
+
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = {
+                ...s,
+                countdownTarget: target.toISOString(),
+                countdownHomeName: game ? game.homeName : s.homeName,
+                countdownAwayName: game ? game.awayName : s.awayName,
+                countdownHomeColor: game ? game.homeColor : s.homeColor,
+                countdownAwayColor: game ? game.awayColor : s.awayColor,
+            };
+            await saveState(updated);
+            updateCountdownStatus(timeStr);
+            showToast('Countdown started → ' + timeStr);
+        }
+
+        async function stopCountdown() {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s, countdownTarget: '' };
+            await saveState(updated);
+            updateCountdownStatus(null);
+            showToast('Countdown stopped');
+        }
+
+        function updateCountdownStatus(timeStr) {
+            const el = document.getElementById('countdownStatus');
+            if (timeStr) {
+                el.textContent = 'Counting down to ' + timeStr;
+                el.style.color = 'var(--accent)';
+            } else {
+                el.textContent = 'No countdown active';
+                el.style.color = 'var(--text-dim)';
+            }
+        }
+
+        // ── Schedule ──
+        async function addScheduleGame() {
+            const time = document.getElementById('schedTime').value;
+            const homeName = document.getElementById('schedHomeName').value.trim();
+            const awayName = document.getElementById('schedAwayName').value.trim();
+            const homeColor = document.getElementById('schedHomeColor').value;
+            const awayColor = document.getElementById('schedAwayColor').value;
+
+            if (!time || !homeName || !awayName) {
+                alert('Please fill in time, home team, and away team.');
+                return;
+            }
+
+            const game = { time, homeName, awayName, homeColor, awayColor };
+
+            const s = loadStateCached();
+            pushUndo(s);
+            const schedule = [...(s.schedule || []), game];
+            // Sort by time
+            schedule.sort((a, b) => a.time.localeCompare(b.time));
+            const updated = { ...s, schedule };
+            await saveState(updated);
+
+            // Clear form
+            document.getElementById('schedTime').value = '';
+            document.getElementById('schedHomeName').value = '';
+            document.getElementById('schedAwayName').value = '';
+
+            renderScheduleList(updated);
+            showToast('Game added: ' + homeName + ' vs ' + awayName);
+        }
+
+        async function loadScheduleGame(index) {
+            const s = loadStateCached();
+            const game = (s.schedule || [])[index];
+            if (!game) return;
+
+            pushUndo(s);
+            const updated = {
+                ...s,
+                homeName: game.homeName,
+                awayName: game.awayName,
+                homeColor: game.homeColor,
+                awayColor: game.awayColor,
+                homeScore: 0,
+                awayScore: 0,
+                quarter: 'Q1',
+                possession: 'none',
+                homeTimeoutsUsed: 0,
+                awayTimeoutsUsed: 0,
+
+            };
+            await saveState(updated);
+            syncInputsFromState(updated);
+            renderScheduleList(updated);
+
+            // Start countdown to this game's time
+            await startCountdownForTime(game.time, game);
+            showToast('Loaded: ' + game.homeName + ' vs ' + game.awayName);
+        }
+
+        async function countdownOnlyGame(index) {
+            const s = loadStateCached();
+            const game = (s.schedule || [])[index];
+            if (!game) return;
+
+            // Only start countdown with next game's teams — don't touch scoreboard
+            await startCountdownForTime(game.time, game);
+            showToast('Countdown: ' + game.homeName + ' vs ' + game.awayName);
+        }
+
+        async function deleteScheduleGame(index) {
+            const s = loadStateCached();
+            pushUndo(s);
+            const schedule = [...(s.schedule || [])];
+            schedule.splice(index, 1);
+            const updated = { ...s, schedule };
+            await saveState(updated);
+            renderScheduleList(updated);
+            showToast('Game removed from schedule');
+        }
+
+        function renderScheduleList(s) {
+            const container = document.getElementById('scheduleList');
+            const schedule = s.schedule || [];
+
+            if (schedule.length === 0) {
+                container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-dim); text-align:center; padding:12px;">No games scheduled yet</div>';
+                return;
+            }
+
+            container.innerHTML = schedule.map((g, i) => `
+                <div style="display:flex; align-items:center; gap:10px; padding:8px 12px;
+                    background:var(--bg-input); border-radius:8px; border:1px solid var(--border);">
+                    <span style="font-size:0.85rem; font-weight:700; color:var(--text); min-width:50px;">${g.time}</span>
+                    <span style="width:12px; height:12px; border-radius:50%; background:${g.homeColor}; flex-shrink:0;"></span>
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--text); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${g.homeName}</span>
+                    <span style="font-size:0.65rem; color:var(--text-dim);">vs</span>
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--text); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${g.awayName}</span>
+                    <span style="width:12px; height:12px; border-radius:50%; background:${g.awayColor}; flex-shrink:0;"></span>
+                    <button onclick="countdownOnlyGame(${i})" class="btn" style="padding:4px 10px; font-size:0.65rem; background:var(--btn-bg); color:var(--text);">⏱</button>
+                    <button onclick="loadScheduleGame(${i})" class="btn btn-open" style="padding:4px 10px; font-size:0.65rem;">▶ Load</button>
+                    <button onclick="deleteScheduleGame(${i})" class="btn" style="padding:4px 8px; font-size:0.65rem; background:transparent; color:var(--text-dim);">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // ── Display Theme ──
+        function clearLogo() {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s, tournamentLogo: '' };
+            saveState(updated);
+            document.getElementById('logoPreview').classList.remove('has-logo');
+            document.getElementById('logoClearBtn').classList.remove('visible');
+            document.getElementById('logoFileInput').value = '';
+        }
+
+        async function toggleDisplayTheme() {
+            const s = loadStateCached();
+            pushUndo(s);
+            const updated = { ...s, displayTheme: s.displayTheme === 'dark' ? 'light' : 'dark' };
+            await saveState(updated);
+            updateThemeBtn(updated.displayTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('themeBtn');
+            btn.textContent = theme === 'light' ? '☀️ Display: Light' : '🌙 Display: Dark';
+        }
+
+        // ── Render ──
+        function renderUI(s) {
+            if (!s) s = loadStateCached();
+
+            document.getElementById('homeScoreDisplay').textContent = s.homeScore;
+            document.getElementById('awayScoreDisplay').textContent = s.awayScore;
+
+            document.getElementById('homeTimeoutLabel').textContent = s.homeName || 'Home';
+            document.getElementById('awayTimeoutLabel').textContent = s.awayName || 'Away';
+
+
+            // Quarter buttons
+            document.querySelectorAll('.btn-quarter').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.q === s.quarter);
+            });
+
+            // Theme button
+            updateThemeBtn(s.displayTheme || 'dark');
+
+            // Possession buttons
+            document.getElementById('possHomeBtn').classList.toggle('active-home', s.possession === 'home');
+            document.getElementById('possAwayBtn').classList.toggle('active-away', s.possession === 'away');
+            document.getElementById('possNoneBtn').style.opacity = s.possession === 'none' ? '0.6' : '0.4';
+
+            // Timeouts
+            renderTimeoutDots('homeTimeoutDots', s.maxTimeouts, s.homeTimeoutsUsed, false);
+            renderTimeoutDots('awayTimeoutDots', s.maxTimeouts, s.awayTimeoutsUsed, true);
+            document.getElementById('homeTimeoutCount').textContent = `${s.homeTimeoutsUsed} / ${s.maxTimeouts} used`;
+            document.getElementById('awayTimeoutCount').textContent = `${s.awayTimeoutsUsed} / ${s.maxTimeouts} used`;
+
+
+        }
+
+        function renderTimeoutDots(containerId, max, used, isAway) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for (let i = 0; i < max; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'cp-timeout-dot';
+                if (i < used) dot.classList.add('used');
+                if (isAway && i < used) dot.classList.add('away');
+                dot.onclick = isAway ? () => setAwayTimeout(i) : () => setHomeTimeout(i);
+                container.appendChild(dot);
+            }
+        }
+
+        function syncInputsFromState(s) {
+            document.getElementById('tournamentNameInput').value = s.tournamentName || '';
+            // Logo preview
+            const preview = document.getElementById('logoPreview');
+            const clearBtn = document.getElementById('logoClearBtn');
+            if (s.tournamentLogo) {
+                preview.src = s.tournamentLogo;
+                preview.classList.add('has-logo');
+                clearBtn.classList.add('visible');
+            } else {
+                preview.classList.remove('has-logo');
+                clearBtn.classList.remove('visible');
+            }
+            document.getElementById('homeNameInput').value = s.homeName;
+            document.getElementById('awayNameInput').value = s.awayName;
+            document.getElementById('homeColorInput').value = s.homeColor;
+            document.getElementById('awayColorInput').value = s.awayColor;
+            document.getElementById('homeColorHex').textContent = s.homeColor;
+            document.getElementById('awayColorHex').textContent = s.awayColor;
+            document.getElementById('maxTimeoutsInput').value = s.maxTimeouts;
+            document.getElementById('nextMatchHomeInput').value = s.nextMatchHome || '';
+            document.getElementById('nextMatchAwayInput').value = s.nextMatchAway || '';
+        }
+
+        // ── Input listeners ──
+        function setupListeners() {
+            // Tournament name
+            document.getElementById('tournamentNameInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                pushUndo(s);
+                const updated = { ...s, tournamentName: e.target.value.trim().toUpperCase() };
+                saveState(updated);
+            });
+
+            // Next Match inputs
+            document.getElementById('nextMatchHomeInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                const updated = { ...s, nextMatchHome: e.target.value.trim().toUpperCase() };
+                saveState(updated);
+            });
+            document.getElementById('nextMatchAwayInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                const updated = { ...s, nextMatchAway: e.target.value.trim().toUpperCase() };
+                saveState(updated);
+            });
+
+            // Tournament logo file upload
+            document.getElementById('logoFileInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const s = loadStateCached();
+                    pushUndo(s);
+                    const updated = { ...s, tournamentLogo: ev.target.result };
+                    saveState(updated);
+                    // Update preview
+                    const preview = document.getElementById('logoPreview');
+                    preview.src = ev.target.result;
+                    preview.classList.add('has-logo');
+                    document.getElementById('logoClearBtn').classList.add('visible');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('homeNameInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                pushUndo(s);
+                const updated = { ...s, homeName: e.target.value.trim().toUpperCase() || 'HOME' };
+                saveState(updated);
+            });
+
+            document.getElementById('awayNameInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                pushUndo(s);
+                const updated = { ...s, awayName: e.target.value.trim().toUpperCase() || 'AWAY' };
+                saveState(updated);
+            });
+
+            document.getElementById('homeColorInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                pushUndo(s);
+                const updated = { ...s, homeColor: e.target.value };
+                document.getElementById('homeColorHex').textContent = e.target.value;
+                saveState(updated);
+            });
+
+            document.getElementById('awayColorInput').addEventListener('input', (e) => {
+                const s = loadStateCached();
+                pushUndo(s);
+                const updated = { ...s, awayColor: e.target.value };
+                document.getElementById('awayColorHex').textContent = e.target.value;
+                saveState(updated);
+            });
+
+            document.getElementById('maxTimeoutsInput').addEventListener('change', (e) => {
+                const s = loadStateCached();
+                pushUndo(s);
+                const newMax = Math.max(1, Math.min(10, parseInt(e.target.value) || 5));
+                e.target.value = newMax;
+                const updated = { ...s, maxTimeouts: newMax };
+                updated.homeTimeoutsUsed = Math.min(updated.homeTimeoutsUsed, newMax);
+                updated.awayTimeoutsUsed = Math.min(updated.awayTimeoutsUsed, newMax);
+                saveState(updated);
+            });
+
+            // Quarter buttons
+            document.querySelectorAll('.btn-quarter').forEach(btn => {
+                btn.addEventListener('click', () => setQuarter(btn.dataset.q));
+            });
+
+            // Import file listener
+            document.getElementById('importFileInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) importState(file);
+                e.target.value = '';
+            });
+
+            // ── Keyboard Shortcuts ──
+            document.addEventListener('keydown', (e) => {
+                // Don't trigger shortcuts when typing in inputs
+                if (e.target.tagName === 'INPUT') return;
+
+                const key = e.key.toLowerCase();
+
+                // Ctrl+Z = Undo
+                if ((e.ctrlKey || e.metaKey) && key === 'z') {
+                    e.preventDefault();
+                    undo();
+                    return;
+                }
+
+                switch (key) {
+                    // Home score
+                    case 'q': adj('homeScore', 1); break;
+                    case 'w': adj('homeScore', 2); break;
+                    case 'e': adj('homeScore', 3); break;
+
+                    // Away score
+                    case 'i': adj('awayScore', 1); break;
+                    case 'o': adj('awayScore', 2); break;
+                    case 'p': adj('awayScore', 3); break;
+
+
+
+                    // Timeouts
+                    case 'z': addHomeTimeout(); break;
+                    case 'm': addAwayTimeout(); break;
+
+                    // Possession
+                    case 'arrowleft': e.preventDefault(); setPossession('home'); break;
+                    case 'arrowright': e.preventDefault(); setPossession('away'); break;
+
+                    // Quarter
+                    case 'arrowup': e.preventDefault(); nextQuarter(); break;
+                    case 'arrowdown': e.preventDefault(); prevQuarter(); break;
+                }
+            });
+        }
+
+        // ── Init ──
+        async function init() {
+            const s = await loadState();
+            updateThemeBtn(s.displayTheme || 'dark');
+            syncInputsFromState(s);
+            setupListeners();
+            renderUI(s);
+            renderScheduleList(s);
+            if (s.countdownTarget) {
+                const t = new Date(s.countdownTarget);
+                updateCountdownStatus(t.getHours().toString().padStart(2, '0') + ':' + t.getMinutes().toString().padStart(2, '0'));
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

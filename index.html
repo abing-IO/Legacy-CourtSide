@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>LED Scoreboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Full-screen 3-pointer overlay -->
+  <div class="sb-three-overlay" id="threeOverlay">
+    <div class="sb-three-text">+3</div>
+  </div>
+
+  <div id="scoreboard" class="sb">
+
+    <!-- Tournament Header (hidden when empty) -->
+    <div class="sb-tournament-row" id="tournamentRow" style="display:none">
+      <img class="sb-tournament-logo" id="tournamentLogo" src="" alt="" style="display:none" />
+      <div class="sb-tournament-name" id="tournamentName"></div>
+    </div>
+
+    <!-- Quarter -->
+    <div class="sb-quarter-row">
+      <div class="sb-quarter" id="quarter">Q1</div>
+    </div>
+
+    <!-- Team Names -->
+    <div class="sb-teams">
+      <div class="sb-team sb-team-home">
+        <div class="sb-team-bar" id="homeBar"></div>
+        <span class="sb-team-name" id="homeName">HOME</span>
+      </div>
+      <div class="sb-vs">VS</div>
+      <div class="sb-team sb-team-away">
+        <span class="sb-team-name" id="awayName">AWAY</span>
+        <div class="sb-team-bar" id="awayBar"></div>
+      </div>
+    </div>
+
+    <!-- Score -->
+    <div class="sb-score-row">
+      <div class="sb-score" id="homeScore">0</div>
+      <div class="sb-score-divider">—</div>
+      <div class="sb-score" id="awayScore">0</div>
+    </div>
+
+    <!-- Possession -->
+    <div class="sb-possession-row">
+      <div class="sb-possession-arrow left" id="possHome">◀</div>
+      <div class="sb-possession-label">POSS</div>
+      <div class="sb-possession-arrow right" id="possAway">▶</div>
+    </div>
+
+    <!-- Timeouts -->
+    <div class="sb-section">
+      <div class="sb-section-label">TIMEOUTS</div>
+      <div class="sb-timeout-row">
+        <div class="sb-timeout-group" id="homeTimeouts"></div>
+        <div class="sb-timeout-sep"></div>
+        <div class="sb-timeout-group" id="awayTimeouts"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+
+</html>
